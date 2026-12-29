@@ -20,7 +20,7 @@ def render(el):
         return (f'<div id="{el["id"]}" data-element-type="page" data-element-container data-element-template="base" '
                 f'class="page base {cls("common-padding", el["commonPadding"])}">{kids}</div>\n')
     if t == 'div':
-        c = join(cls('direction', el['direction']), cls('justify-content', el['justifyContent']),
+        c = join(spacing('p', el['padding']) if 'padding' in el else '', cls('direction', el['direction']), cls('justify-content', el['justifyContent']),
                  cls('align-items', el['alignItems']), cls('gap', el['gap']), 'flex')
         return f'<div id="{el["id"]}" data-element-type="div" data-element-container class="{c}">{kids}</div>\n'
     if t in ('text', 'h'):
@@ -64,7 +64,7 @@ def render(el):
 CSS = '''@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
 body{background:#ddd;margin:0;font-family:Inter,sans-serif}
 .page{background:#fff;width:800px;height:1131px;margin:16px auto;padding:20px;box-sizing:border-box;zoom:1.2508}
-p,h1,h2,h3{margin:0;line-height:var(--lineHeight-lg)}.flex{display:flex}.flex-1{flex:1 1 0;min-width:0}.flex-col{flex-direction:column}
+p,h1,h2,h3{margin:0;line-height:var(--lineHeight-lg)}.flex{display:flex}.direction-lg-col{flex-direction:column}.p-lg-l-7{padding-left:33.33px}.p-lg-r-7{padding-right:33.33px}.p-lg-l-5{padding-left:20px}.p-lg-r-5{padding-right:20px}.p-lg-t-7{padding-top:33.33px}.p-lg-b-7{padding-bottom:33.33px}.flex-1{flex:1 1 0;min-width:0}.flex-col{flex-direction:column}
 .direction-lg-row{flex-direction:row}.justify-content-lg-space-between{justify-content:space-between}
 .justify-content-lg-center{justify-content:center}.justify-content-lg-flex-end{justify-content:flex-end}
 .justify-content-lg-flex-start{justify-content:flex-start}.items-center{align-items:center}.align-items-lg-flex-end{align-items:flex-end}.w-100{width:100%}

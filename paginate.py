@@ -5,6 +5,15 @@ import copy, html, re
 SCALE = 23.7648 / 19
 PAGE = {'width': round((1001 - 2 * 25.0156) / SCALE),    # область текста
         'height': round((1415 - 2 * 25.0156) / SCALE)}
+# Поля на всех страницах, кроме титульной, поверх 24 px самой страницы.
+# Значения отступов редактора: 1..7 = 4, 8, 12, 16, 24, 32, 40 px.
+SIDES = (7, 5)  # два вложенных блока: 40 + 24 px, всего с каждого бока 88 px
+VERTICAL = 7    # сверху и снизу ещё 40 px, всего 64 px
+PX = (0, 4, 8, 12, 16, 24, 32, 40)
+UNIT = 25.0156 / 24 / SCALE  # px стилей редактора -> единицы расчёта
+FULL_WIDTH, FULL_HEIGHT = PAGE['width'], PAGE['height']
+TEXT_WIDTH = FULL_WIDTH - 2 * round(sum(PX[n] for n in SIDES) * UNIT)
+TEXT_HEIGHT = FULL_HEIGHT - 2 * round(PX[VERTICAL] * UNIT)
 RESERVE = 10  # запас внизу страницы
 FONT_SCALE = 1.0
 
@@ -248,9 +257,13 @@ def fill_before_figure(queue, room):
     queue.insert(0, figure)
     return filled
 
-def paginate(flows):
+def paginate(flows, cover=False):
     pages, limit = [], PAGE['height'] - RESERVE
-    for flow in flows:
+    for number, flow in enumerate(flows):
+        title = cover and number == 0
+        PAGE['width'] = FULL_WIDTH if title else TEXT_WIDTH
+        PAGE['height'] = FULL_HEIGHT if title else TEXT_HEIGHT
+        limit = PAGE['height'] - RESERVE
         queue, page, used = group(flow), [], 0.0
         def close():
             nonlocal page, used

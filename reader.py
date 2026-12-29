@@ -2,7 +2,7 @@
 import base64, html, posixpath, re, zipfile
 import xml.etree.ElementTree as ET
 
-from paginate import CAPTION, number_toc, paginate, fit_cover
+from paginate import CAPTION, SIDES, VERTICAL, number_toc, paginate, fit_cover
 
 NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
       'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
@@ -399,6 +399,15 @@ class Docx:
     def is_empty(el):
         return el['type'] == 'text' and all(p['content'] == '&nbsp;' for p in el['parts'])
 
+    @staticmethod
+    def margins(content, side, vertical='default'):
+        padding = {device: {'l': side if device == 'lg' else small, 'r': side if device == 'lg' else small,
+                            't': vertical if device == 'lg' or vertical == 'default' else small,
+                            'b': vertical if device == 'lg' or vertical == 'default' else small}
+                   for device, small in (('lg', side), ('tb', 3), ('mb', 1))}
+        return {'type': 'div', 'direction': each('col'), 'justifyContent': each('flex-start'),
+                'alignItems': each('stretch'), 'gap': each(0), 'padding': padding, 'elements': content}
+
     def pages(self):
         pages, toc = [[]], None
         cover_words = r'министерств|минобр|университет|институт|колледж|техникум|академи'
@@ -450,10 +459,15 @@ class Docx:
                 el.pop('levels', None)
         if has_cover and flows:
             fit_cover(flows[0], lambda: self.blank(14, 115))
-        laid_out = paginate(flows)
+        laid_out = paginate(flows, has_cover)
         self.missing = number_toc(laid_out)
-        result = [{'type': 'page', 'template': 'base', 'elements': content,
-                   'commonPadding': {'lg': 5, 'tb': 4, 'mb': 3}} for content in laid_out]
+        result = []
+        for index, content in enumerate(laid_out):
+            if not (has_cover and index == 0):  # боковые поля, кроме титульной
+                content = [self.margins(content, SIDES[1])]
+                content = [self.margins(content, SIDES[0], VERTICAL)]
+            result.append({'type': 'page', 'template': 'base', 'elements': content,
+                           'commonPadding': {'lg': 5, 'tb': 4, 'mb': 3}})
         counter = 0
         def ids(el):
             nonlocal counter
